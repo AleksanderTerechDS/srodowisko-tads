@@ -1,52 +1,67 @@
-import csv
+import json
 from pathlib import Path
+from werkzeug.exceptions import NotFound
+from .converters import wczytaj_dane
 
-PLIK_DANYCH = Path(__file__).resolve().parent.parent / "dane" / "zamowienia.csv"
-
-# --- ZADANIE 1: MAGAZYN RAPORTÓW W PAMIĘCI ---
-
-lista_RAPORTY = []
+_RAPORTY_PAMIEC = []
 
 
-def zapisz_raport(rok: int, region: str) -> dict:
-    raport = {"rok": int(rok), "region": str(region)}
-    lista_RAPORTY.append(raport)
-    return raport
+def dostepne_regiony(sciezka="dane"):
+    """Zwraca posortowaną listę unikalnych kodów regionów."""
+    dane = wczytaj_dane(sciezka)
+    regiony = set()
+    for w in dane:
+        if isinstance(w, dict):
+            reg = w.get("region") or w.get("Region")
+            if reg:
+                regiony.add(str(reg).upper())
+    return sorted(list(regiony))
 
 
-def raporty_roku(rok: int) -> list:
-    return [r for r in lista_RAPORTY if r["rok"] == int(rok)]
+def policz_wskazniki(sciezka, kod_regionu):
+    """Oblicza podstawowe wskaźniki dla wskazanego regionu."""
+    if not kod_regionu:
+        raise NotFound("Nieznany region")
 
+    dane = wczytaj_dane(sciezka)
+    kod_szukany = str(kod_regionu).upper()
+    wiersze = [
+        w
+        for w in dane
+        if isinstance(w, dict) and str(w.get("region") or w.get("Region", "")).upper() == kod_szukany
+    ]
 
-# --- WARSTWA USŁUG ---
+    if not wiersze:
+        raise NotFound(f"Nieznany region: {kod_regionu}")
 
-def dostepne_regiony(*args, **kwargs) -> list:
-    return ["PL", "DE", "CZ"]
+    przychod = sum(float(w.get("przychod") or w.get("przychód") or w.get("Przychód", 0)) for w in wiersze)
+    koszt = sum(float(w.get("koszt") or w.get("Koszt", 0)) for w in wiersze)
+    liczba_zamowien = len(wiersze)
+    marza = (przychod - koszt) / przychod if przychod > 0 else 0.0
 
-
-def pobierz_zamowienia(region: str = None) -> list:
-    if PLIK_DANYCH.is_file():
-        zamowienia = []
-        with open(PLIK_DANYCH, mode="r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                if region is None or row.get("region") == region:
-                    zamowienia.append(row)
-        return zamowienia
-
-    mock_dane = {
-        "PL": [{"id": 1}, {"id": 2}, {"id": 3}],
-        "DE": [{"id": 4}, {"id": 5}, {"id": 6}],
-        "CZ": [{"id": 7}, {"id": 8}],
-    }
-    if region:
-        return mock_dane.get(region, [])
-    return [z for lista in mock_dane.values() for z in lista]
-
-
-def policz_wskazniki(region: str = None) -> dict:
-    zamowienia = pobierz_zamowienia(region)
     return {
-        "region": region,
-        "liczba_zamowien": len(zamowienia)
+        "region": kod_szukany,
+        "przychod": przychod,
+        "koszt": koszt,
+        "liczba_zamowien": liczba_zamowien,
+        "marza": marza,
     }
+
+
+def zestawienie_regionow(sciezka="dane"):
+    """Zwraca listę wskaźników dla każdego regionu w kolejności alfabetycznej kodów."""
+    kody = dostepne_regiony(sciezka)
+    return [policz_wskazniki(sciezka, kod) for kod in kody]
+
+
+def raporty_roku(sciezka, rok):
+    """Zwraca listę zapisanych raportów dla danego roku."""
+    return [r for r in _RAPORTY_PAMIEC if int(r.get("rok", 0)) == int(rok)]
+
+
+def zapisz_raport(sciezka, rok, region):
+    """Zapisuje raport dla danego roku i regionu."""
+    raport = {"rok": int(rok), "region": str(region)}
+    if raport not in _RAPORTY_PAMIEC:
+        _RAPORTY_PAMIEC.append(raport)
+    return raport

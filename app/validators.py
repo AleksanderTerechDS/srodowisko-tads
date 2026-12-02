@@ -1,18 +1,55 @@
-from flask import request, abort
+# app/services.py
+import json
+from pathlib import Path
+from .converters import wczytaj_dane
+
+_ZAPISANE_RAPORTY = []
 
 
-def parametr_int(nazwa: str, minimum: int, maksimum: int) -> int:
-    wartosc_raw = request.args.get(nazwa)
+def dostepne_regiony(sciezka):
+    """Zwraca posortowaną listę unikalnych kodów regionów."""
+    dane = wczytaj_dane(sciezka)
+    regiony = set(w.get('region') for w in dane if 'region' in w)
+    return sorted(list(regiony))
 
-    if wartosc_raw is None:
-        abort(400, description=f"Brak parametru {nazwa}")
 
-    try:
-        wartosc = int(wartosc_raw)
-    except (ValueError, TypeError):
-        abort(400, description=f"Parametr {nazwa} musi być liczbą całkowitą")
+def policz_wskazniki(sciezka, kod_regionu):
+    """Oblicza podstawowe wskaźniki dla wskazanego regionu."""
+    dane = wczytaj_dane(sciezka)
+    wiersze = [w for w in dane if w.get('region') == kod_regionu]
 
-    if wartosc < minimum or wartosc > maksimum:
-        abort(422, description=f"Parametr {nazwa} poza zakresem {minimum}-{maksimum}")
+    if not wiersze:
+        from werkzeug.exceptions import NotFound
+        raise NotFound(f"Nieznany region: {kod_regionu}")
 
-    return wartosc
+    przychod = sum(float(w.get('przychod', 0)) for w in wiersze)
+    koszt = sum(float(w.get('koszt', 0)) for w in wiersze)
+    liczba_zamowien = len(wiersze)
+    marza = (przychod - koszt) / przychod if przychod > 0 else 0.0
+
+    return {
+        "region": kod_regionu,
+        "przychod": przychod,
+        "koszt": koszt,
+        "liczba_zamowien": liczba_zamowien,
+        "marza": marza
+    }
+
+
+def zestawienie_regionow(sciezka):
+    """Zwraca listę wskaźników dla każdego regionu w kolejności alfabetycznej kodów."""
+    kody = dostepne_regiony(sciezka)
+    return [policz_wskazniki(sciezka, kod) for kod in kody]
+
+
+def raporty_roku(sciezka, rok):
+    """Zwraca listę zapisanych raportów dla danego roku."""
+    return [item for item in _ZAPISANE_RAPORTY if item.get('rok') == int(rok)]
+
+
+def zapisz_raport(sciezka, rok, region):
+    """Zapisuje raport dla danego roku i regionu."""
+    raport = {"rok": int(rok), "region": region}
+    if raport not in _ZAPISANE_RAPORTY:
+        _ZAPISANE_RAPORTY.append(raport)
+    return raport
