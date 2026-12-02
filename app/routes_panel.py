@@ -1,5 +1,5 @@
 from datetime import date
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from werkzeug.utils import secure_filename
 from .forms import FiltrForm, RaportForm, ZbiorForm
 from .services import (
@@ -16,10 +16,13 @@ panel_bp = Blueprint("panel", __name__)
 
 
 @panel_bp.route("/")
+def index():
+    return render_template("index.html")
+
+
 @panel_bp.route("/kpi")
 def kpi():
-    sciezka = current_app.config.get("SCIEZKA_DANYCH", "dane")
-    regiony = dostepne_regiony(sciezka)
+    regiony = dostepne_regiony()
 
     formularz = FiltrForm(request.args)
     formularz.region.choices = [("", "wszystkie")] + [(k, k) for k in regiony]
@@ -32,24 +35,23 @@ def kpi():
     else:
         flash("Kryteria zawężenia zostały pominięte", "ostrzezenie")
 
-    w = policz_wskazniki(sciezka, region, rok)
+    w = policz_wskazniki(region, rok)
     return render_template(
         "panel.html",
         formularz=formularz,
         wskazniki=w,
-        zestawienie=zestawienie_regionow(sciezka),
+        zestawienie=zestawienie_regionow(),
         dzisiaj=date.today(),
     )
 
 
 @panel_bp.route("/regiony/<kod>")
 def region(kod):
-    sciezka = current_app.config.get("SCIEZKA_DANYCH", "dane")
-    if kod not in dostepne_regiony(sciezka):
+    if kod not in dostepne_regiony():
         abort(404, description=f"Nieznany region: {kod}")
 
-    wskazniki = policz_wskazniki(sciezka, kod)
-    zestawienie = zestawienie_regionow(sciezka)
+    wskazniki = policz_wskazniki(kod)
+    zestawienie = zestawienie_regionow()
     return render_template(
         "panel.html",
         wskazniki=wskazniki,
@@ -60,17 +62,21 @@ def region(kod):
 
 @panel_bp.route("/raporty/nowy", methods=["GET", "POST"])
 def nowy_raport():
-    sciezka = current_app.config.get("SCIEZKA_DANYCH", "dane")
-    regiony = dostepne_regiony(sciezka)
-
-    istniejace = {(r["rok"], r["region"]) for r in wykaz_raportow()}
+    istniejace = {(r.rok, r.region) for r in wykaz_raportow()}
     formularz = RaportForm(istniejace=istniejace)
-    formularz.region.choices = [(k, k) for k in regiony]
+    formularz.region.choices = [(k, k) for k in dostepne_regiony()]
 
     if formularz.validate_on_submit():
-        zapisz_raport(formularz.rok.data, formularz.region.data, formularz.uwagi.data)
-        flash(f"Raport za rok {formularz.rok.data} zapisany", "sukces")
-        return redirect(url_for("panel.raport", rok=formularz.rok.data), code=303)
+        zapisany = zapisz_raport(
+            formularz.rok.data,
+            formularz.region.data,
+            formularz.uwagi.data,
+            formularz.szczegoly.data,
+        )
+        if zapisany:
+            flash(f"Raport za rok {formularz.rok.data} zapisany", "sukces")
+            return redirect(url_for("panel.raport", rok=formularz.rok.data), code=303)
+        formularz.rok.errors.append("Raport za ten rok i region już istnieje")
 
     status = 422 if formularz.errors else 200
     return render_template("new_report.html", formularz=formularz), status

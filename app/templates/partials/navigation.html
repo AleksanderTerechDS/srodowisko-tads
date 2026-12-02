@@ -1,4 +1,5 @@
 <nav>
+  <a href="{{ url_for('panel.index') }}">Start</a>
   <a href="{{ url_for('panel.kpi') }}">Panel</a>
   {% for kod in regiony %}
   <a href="{{ url_for('panel.region', kod=kod) }}"
@@ -6,4 +7,6 @@
      {{ kod }}
   </a>
   {% endfor %}
+  <a href="{{ url_for('panel.nowy_raport') }}">Nowy raport</a>
+  <a href="{{ url_for('panel.wczytaj') }}">Wczytanie zbioru</a>
 </nav>

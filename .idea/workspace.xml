@@ -5,21 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="01a3258a-1890-45de-a5bc-427e35bbf53c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/forms.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/static/styles-2.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/new_report.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/upload.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/weryfikacja-4.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/commands.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/extension.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/weryfikacja-5.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/routes_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routes_panel.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_panel.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/services.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/styles.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/macros.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/macros.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/templates/panel.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/panel.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/static/styles-2.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/styles-3.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/partials/navigation.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/partials/navigation.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weryfikacja.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,6 +65,7 @@
     "Python.converters.executor": "Run",
     "Python.sprawdz_srodowisko.executor": "Run",
     "Python.walidacja.executor": "Run",
+    "Python.weryfikacja-4.executor": "Run",
     "Python.weryfikacja.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
@@ -105,8 +106,31 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="weryfikacja-4" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="PythonProject12" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/weryfikacja-4.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.weryfikacja-4" />
         <item itemvalue="Python.sprawdz_srodowisko" />
       </list>
     </recent_temporary>

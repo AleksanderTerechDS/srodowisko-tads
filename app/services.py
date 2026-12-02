@@ -1,87 +1,133 @@
 import csv
+from datetime import date
+from decimal import Decimal, InvalidOperation
 import io
-from .converters import wczytaj_dane
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
+from .extensions import db
+from .models import Raport, Zamowienie
 
-_RAPORTY_PAMIEC = []
-
-
-def dostepne_regiony(sciezka="dane"):
-    """Zwraca posortowaną listę unikalnych kodów regionów."""
-    dane = wczytaj_dane(sciezka)
-    regiony = set()
-    for w in dane:
-        if isinstance(w, dict):
-            reg = w.get("region") or w.get("Region")
-            if reg:
-                regiony.add(str(reg).upper())
-    return sorted(list(regiony))
+WYMAGANE_KOLUMNY = {"data", "region", "przychod", "koszt"}
 
 
-def policz_wskazniki(sciezka, kod_regionu=None, rok=None):
-    """Oblicza podstawowe wskaźniki z opcjonalnym zawężeniem do regionu i roku."""
-    dane = wczytaj_dane(sciezka)
-    wiersze = [w for w in dane if isinstance(w, dict)]
+def wczytaj_zbior(strumien):
+    """Wczytuje zamówienia z pliku CSV do bazy w jednej transakcji."""
+    tekst = strumien.read().decode("utf-8")
+    odczyt = csv.DictReader(io.StringIO(tekst))
+    brak = WYMAGANE_KOLUMNY - set(odczyt.fieldnames or [])
+    if brak:
+        raise ValueError("brak kolumn: " + ", ".join(sorted(brak)))
 
-    if kod_regionu:
-        kod_szukany = str(kod_regionu).upper()
-        wiersze = [
-            w for w in wiersze if str(w.get("region") or w.get("Region", "")).upper() == kod_szukany
-        ]
-        etykieta_regionu = kod_szukany
-    else:
-        etykieta_regionu = "wszystkie"
+    numer = 1
+    try:
+        for numer, w in enumerate(odczyt, start=2):
+            db.session.add(
+                Zamowienie(
+                    data=date.fromisoformat(w["data"].strip()),
+                    region=w["region"].strip().upper(),
+                    przychod=Decimal(w["przychod"].strip()),
+                    koszt=Decimal(w["koszt"].strip()),
+                )
+            )
+        db.session.commit()
+    except (ValueError, InvalidOperation) as blad:
+        db.session.rollback()
+        raise ValueError(f"wiersz {numer}: niepoprawna data lub liczba") from blad
 
+    return numer - 1
+
+
+def dostepne_regiony():
+    """Zwraca posortowaną listę unikalnych kodów regionów z bazy."""
+    zapytanie = db.select(Zamowienie.region).distinct().order_by(Zamowienie.region)
+    return list(db.session.scalars(zapytanie).all())
+
+
+def _zawez(zapytanie, region, rok):
+    if region:
+        zapytanie = zapytanie.where(Zamowienie.region == region.upper())
     if rok is not None:
-        rok_str = str(rok)
-        wiersze = [
-            w for w in wiersze if str(w.get("data") or w.get("Data", "")).startswith(rok_str)
-        ]
+        zapytanie = zapytanie.where(
+            Zamowienie.data >= date(int(rok), 1, 1),
+            Zamowienie.data < date(int(rok) + 1, 1, 1),
+        )
+    return zapytanie
 
-    przychod = sum(float(w.get("przychod") or w.get("przychód") or w.get("Przychód", 0)) for w in wiersze)
-    koszt = sum(float(w.get("koszt") or w.get("Koszt", 0)) for w in wiersze)
-    liczba_zamowien = len(wiersze)
-    marza = (przychod - koszt) / przychod if przychod > 0 else 0.0
+
+def policz_wskazniki(region=None, rok=None):
+    """Oblicza wskaźniki pojedynczym zapytaniem agregującym po stronie bazy."""
+    zapytanie = _zawez(
+        db.select(
+            func.count().label("liczba_zamowien"),
+            func.coalesce(func.sum(Zamowienie.przychod), 0).label("przychod"),
+            func.coalesce(func.sum(Zamowienie.koszt), 0).label("koszt"),
+        ),
+        region,
+        rok,
+    )
+    wiersz = db.session.execute(zapytanie).one()
+    przychod = Decimal(wiersz.przychod)
+    koszt = Decimal(wiersz.koszt)
+    marza = ((przychod - koszt) / przychod).quantize(Decimal("0.0001")) if przychod > 0 else Decimal("0")
 
     return {
-        "region": etykieta_regionu,
+        "region": region.upper() if region else "wszystkie",
+        "liczba_zamowien": wiersz.liczba_zamowien,
         "przychod": przychod,
         "koszt": koszt,
-        "liczba_zamowien": liczba_zamowien,
         "marza": marza,
     }
 
 
-def zestawienie_regionow(sciezka="dane"):
-    """Zwraca listę wskaźników dla każdego regionu w kolejności alfabetycznej kodów."""
-    kody = dostepne_regiony(sciezka)
-    return [policz_wskazniki(sciezka, kod) for kod in kody]
+def zestawienie_regionow():
+    """Zwraca zestawienie dla wszystkich regionów jednym zapytaniem z GROUP BY."""
+    zapytanie = (
+        db.select(
+            Zamowienie.region.label("region"),
+            func.count().label("liczba_zamowien"),
+            func.coalesce(func.sum(Zamowienie.przychod), 0).label("przychod"),
+            func.coalesce(func.sum(Zamowienie.koszt), 0).label("koszt"),
+        )
+        .group_by(Zamowienie.region)
+        .order_by(Zamowienie.region)
+    )
+    wyniki = []
+    for w in db.session.execute(zapytanie).all():
+        przychod = Decimal(w.przychod)
+        koszt = Decimal(w.koszt)
+        marza = ((przychod - koszt) / przychod).quantize(Decimal("0.0001")) if przychod > 0 else Decimal("0")
+        wyniki.append(
+            {
+                "region": w.region,
+                "liczba_zamowien": w.liczba_zamowien,
+                "przychod": przychod,
+                "koszt": koszt,
+                "marza": marza,
+            }
+        )
+    return wyniki
 
 
-def wykaz_raportow():
-    """Zwraca wszystkie zapisane raporty."""
-    return list(_RAPORTY_PAMIEC)
-
-
-def raporty_roku(rok, sciezka="dane"):
-    """Zwraca listę zapisanych raportów dla danego roku."""
-    return [r for r in _RAPORTY_PAMIEC if int(r.get("rok", 0)) == int(rok)]
-
-
-def zapisz_raport(rok, region, uwagi=""):
-    """Zapisuje raport dla danego roku i regionu wraz z uwagami."""
-    raport = {"rok": int(rok), "region": str(region), "uwagi": uwagi or ""}
-    _RAPORTY_PAMIEC.append(raport)
+def zapisz_raport(rok, region, uwagi="", szczegoly=False):
+    """Zapisuje raport w bazie; przy naruszeniu UNIQUE wykonuje rollback i zwraca None."""
+    raport = Raport(rok=int(rok), region=str(region).upper(), uwagi=uwagi or "", szczegoly=bool(szczegoly))
+    db.session.add(raport)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return None
     return raport
 
 
-def wczytaj_zbior(strumien):
-    """Sprawdza zawartość strumienia CSV i zwraca liczbę wierszy danych."""
-    surowe = strumien.read()
-    tekst = surowe.decode("utf-8")
-    czytnik = csv.DictReader(io.StringIO(tekst))
-    naglowki = set(czytnik.fieldnames or [])
-    wymagane = {"data", "koszt", "przychod", "region"}
-    brakujace = sorted(wymagane - naglowki)
-    if brakujace:
-        raise ValueError(f"brak kolumn: {', '.join(brakujace)}")
-    return sum(1 for _ in czytnik)
+def wykaz_raportow():
+    """Zwraca wszystkie raporty posortowane od najnowszego roku i alfabetycznie po regionie."""
+    zapytanie = db.select(Raport).order_by(Raport.rok.desc(), Raport.region.asc())
+    return list(db.session.scalars(zapytanie).all())
+
+
+def raporty_roku(rok):
+    """Zwraca raporty z danego roku jako listę słowników."""
+    zapytanie = db.select(Raport).where(Raport.rok == int(rok)).order_by(Raport.region.asc())
+    raporty = db.session.scalars(zapytanie).all()
+    return [{"rok": r.rok, "region": r.region, "uwagi": r.uwagi} for r in raporty]
