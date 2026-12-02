@@ -108,9 +108,15 @@ def zestawienie_regionow():
     return wyniki
 
 
-def zapisz_raport(rok, region, uwagi="", szczegoly=False):
+def zapisz_raport(rok, region, uwagi="", szczegoly=False, autor_id=None):
     """Zapisuje raport w bazie; przy naruszeniu UNIQUE wykonuje rollback i zwraca None."""
-    raport = Raport(rok=int(rok), region=str(region).upper(), uwagi=uwagi or "", szczegoly=bool(szczegoly))
+    raport = Raport(
+        rok=int(rok),
+        region=str(region).upper(),
+        uwagi=uwagi or "",
+        szczegoly=bool(szczegoly),
+        autor_id=autor_id,
+    )
     db.session.add(raport)
     try:
         db.session.commit()
@@ -131,3 +137,11 @@ def raporty_roku(rok):
     zapytanie = db.select(Raport).where(Raport.rok == int(rok)).order_by(Raport.region.asc())
     raporty = db.session.scalars(zapytanie).all()
     return [{"rok": r.rok, "region": r.region, "uwagi": r.uwagi} for r in raporty]
+
+
+def raport_dostepny(id_raportu, uzytkownik):
+    """Zwraca raport o danym id, jeśli użytkownik jest kierownikiem lub jego autorem."""
+    zapytanie = db.select(Raport).where(Raport.id == int(id_raportu))
+    if not uzytkownik.ma_role("kierownik"):
+        zapytanie = zapytanie.where(Raport.autor_id == uzytkownik.id)
+    return db.session.scalar(zapytanie)

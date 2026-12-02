@@ -2,9 +2,10 @@ from datetime import date
 import os
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
+from .auth import auth_bp
 from .commands import zarejestruj_polecenia
 from .errors import rejestruj_bledy
-from .extensions import db, migrate
+from .extensions import db, login_manager, migrate
 from .filters import zarejestruj_filtry
 from .routes_api import api_bp
 from .routes_panel import panel_bp
@@ -24,6 +25,7 @@ def create_app(config_name="default"):
     app.config["SQLALCHEMY_ECHO"] = False
 
     db.init_app(app)
+    login_manager.init_app(app)
     migrate.init_app(app, db, render_as_batch=True)
 
     zarejestruj_filtry(app)
@@ -41,6 +43,7 @@ def create_app(config_name="default"):
 
     rejestruj_bledy(app)
     app.register_blueprint(panel_bp)
+    app.register_blueprint(auth_bp)
     app.register_blueprint(api_bp, url_prefix="/api")
 
     zarejestruj_polecenia(app)

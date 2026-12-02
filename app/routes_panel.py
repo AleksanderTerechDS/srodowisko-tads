@@ -1,10 +1,13 @@
 from datetime import date
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
+from .decorators import rola_wymagana
 from .forms import FiltrForm, RaportForm, ZbiorForm
 from .services import (
     dostepne_regiony,
     policz_wskazniki,
+    raport_dostepny,
     raporty_roku,
     wczytaj_zbior,
     wykaz_raportow,
@@ -21,6 +24,7 @@ def index():
 
 
 @panel_bp.route("/kpi")
+@login_required
 def kpi():
     regiony = dostepne_regiony()
 
@@ -46,6 +50,7 @@ def kpi():
 
 
 @panel_bp.route("/regiony/<kod>")
+@login_required
 def region(kod):
     if kod not in dostepne_regiony():
         abort(404, description=f"Nieznany region: {kod}")
@@ -61,6 +66,7 @@ def region(kod):
 
 
 @panel_bp.route("/raporty/nowy", methods=["GET", "POST"])
+@rola_wymagana("analityk", "kierownik")
 def nowy_raport():
     istniejace = {(r.rok, r.region) for r in wykaz_raportow()}
     formularz = RaportForm(istniejace=istniejace)
@@ -72,6 +78,7 @@ def nowy_raport():
             formularz.region.data,
             formularz.uwagi.data,
             formularz.szczegoly.data,
+            autor_id=current_user.id,
         )
         if zapisany:
             flash(f"Raport za rok {formularz.rok.data} zapisany", "sukces")
@@ -83,12 +90,23 @@ def nowy_raport():
 
 
 @panel_bp.route("/raporty/<int:rok>")
+@login_required
 def raport(rok):
     zapisane = raporty_roku(rok)
     return render_template("report.html", rok=rok, zapisane=zapisane)
 
 
+@panel_bp.get("/raporty/<int:id_raportu>/szczegoly")
+@login_required
+def szczegoly_raportu(id_raportu):
+    raport_obj = raport_dostepny(id_raportu, current_user)
+    if raport_obj is None:
+        abort(404)
+    return render_template("report_details.html", raport=raport_obj)
+
+
 @panel_bp.route("/wczytaj", methods=["GET", "POST"])
+@rola_wymagana("kierownik")
 def wczytaj():
     formularz = ZbiorForm()
     if formularz.validate_on_submit():

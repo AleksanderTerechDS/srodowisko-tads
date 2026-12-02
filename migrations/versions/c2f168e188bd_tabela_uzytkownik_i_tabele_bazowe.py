@@ -1,8 +1,8 @@
-"""tabele raport i zamowienie
+"""tabela uzytkownik i tabele bazowe
 
-Revision ID: a92798c5fe74
+Revision ID: c2f168e188bd
 Revises: 
-Create Date: 2026-12-02 15:59:56.045080
+Create Date: 2026-12-02 16:28:10.500202
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'a92798c5fe74'
+revision = 'c2f168e188bd'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -24,12 +24,22 @@ def upgrade():
     sa.Column('region', sa.String(length=2), nullable=False),
     sa.Column('utworzono', sa.DateTime(), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.Column('uwagi', sa.String(), nullable=True),
+    sa.Column('szczegoly', sa.Boolean(), server_default=sa.text('0'), nullable=False),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('rok', 'region', name='uq_raport_rok_region')
     )
     with op.batch_alter_table('raport', schema=None) as batch_op:
         batch_op.create_index(batch_op.f('ix_raport_rok'), ['rok'], unique=False)
 
+    op.create_table('uzytkownik',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('login', sa.String(length=60), nullable=False),
+    sa.Column('skrot_hasla', sa.String(length=255), nullable=False),
+    sa.Column('rola', sa.String(length=20), server_default='analityk', nullable=False),
+    sa.Column('aktywne', sa.Boolean(), server_default=sa.text('1'), nullable=False),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('login')
+    )
     op.create_table('zamowienie',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('data', sa.Date(), nullable=False),
@@ -54,6 +64,7 @@ def downgrade():
         batch_op.drop_index(batch_op.f('ix_zamowienie_data'))
 
     op.drop_table('zamowienie')
+    op.drop_table('uzytkownik')
     with op.batch_alter_table('raport', schema=None) as batch_op:
         batch_op.drop_index(batch_op.f('ix_raport_rok'))
 

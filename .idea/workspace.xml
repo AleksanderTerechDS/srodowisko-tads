@@ -5,20 +5,27 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="01a3258a-1890-45de-a5bc-427e35bbf53c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/commands.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/extension.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/index.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/weryfikacja-5.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/auth.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/auth/login.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/errors/403.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/report_details.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/weryfikacja-6.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/commands.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/commands.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/decorators.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/decorators.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/errors.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/errors.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/extensions.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/extensions.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/forms.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routes_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routes_panel.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_panel.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/services.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/static/styles-2.css" beforeDir="false" afterPath="$PROJECT_DIR$/app/static/styles-3.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/index.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/templates/partials/navigation.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/partials/navigation.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/instance/panel.db" beforeDir="false" afterPath="$PROJECT_DIR$/instance/panel.db" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/migrations/versions/a92798c5fe74_tabele_raport_i_zamowienie.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/migrations/versions/c7eacc1441e9_kolumna_szczegoly_w_tabeli_raport.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -66,6 +73,8 @@
     "Python.sprawdz_srodowisko.executor": "Run",
     "Python.walidacja.executor": "Run",
     "Python.weryfikacja-4.executor": "Run",
+    "Python.weryfikacja-5.executor": "Run",
+    "Python.weryfikacja-6.executor": "Run",
     "Python.weryfikacja.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
