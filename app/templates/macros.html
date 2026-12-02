@@ -1,9 +1,22 @@
 {% macro kafelek(etykieta, wartosc, jednostka="") -%}
-<div class="kafelek"><span>{{ etykieta }}</span>
-<b>{{ wartosc }}{{ jednostka }}</b></div>
+<div class="kafelek">
+  <span>{{ etykieta }}</span>
+  <b>{{ wartosc }}{% if jednostka %} {{ jednostka }}{% endif %}</b>
+</div>
 {% endmacro %}
+
 {% macro ocena(marza, cel=0.25) -%}
-{% if marza >= cel %} <span class="ocena wysoka">powyżej celu</span>
-{% elif marza >= cel - 0.05 %} <span class="ocena norma">w normie</span>
+{% if marza >= cel %}<span class="ocena wysoka">powyżej celu</span>
+{% elif marza > cel - 0.05 %}<span class="ocena norma">w normie</span>
 {% else %}<span class="ocena niska">poniżej celu</span>{% endif %}
+{% endmacro %}
+
+{% macro pole(p) -%}
+<div class="pole{{ ' blad' if p.errors }}">
+  {{ p.label }}
+  {{ p(**kwargs) }}
+  {% for blad in p.errors %}
+  <p class="komunikat-pola">{{ blad }}</p>
+  {% endfor %}
+</div>
 {% endmacro %}

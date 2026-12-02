@@ -5,25 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="01a3258a-1890-45de-a5bc-427e35bbf53c" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/app/filters.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/static/styles.css" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/base.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/errors/error.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/macros.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/panel.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/partials/messages.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/partials/navigation.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/templates/report.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/forms.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/static/styles-2.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/new_report.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/templates/upload.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/weryfikacja-4.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/config.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/converters.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/converters.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/errors.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/errors.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/routes_api.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_api.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routes_panel.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/routes_panel.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/services.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/services.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/validators.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/validators.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/weryfikacja.py" beforeDir="false" afterPath="$PROJECT_DIR$/weryfikacja.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/static/styles.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/macros.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/macros.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/templates/panel.html" beforeDir="false" afterPath="$PROJECT_DIR$/app/templates/panel.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/weryfikacja.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,26 +57,26 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python.__init__.executor&quot;: &quot;Run&quot;,
-    &quot;Python.converters.executor&quot;: &quot;Run&quot;,
-    &quot;Python.sprawdz_srodowisko.executor&quot;: &quot;Run&quot;,
-    &quot;Python.walidacja.executor&quot;: &quot;Run&quot;,
-    &quot;Python.weryfikacja.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/Users/aleksanderterech/Desktop/PythonProject12/app/static&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.__init__.executor": "Run",
+    "Python.converters.executor": "Run",
+    "Python.sprawdz_srodowisko.executor": "Run",
+    "Python.walidacja.executor": "Run",
+    "Python.weryfikacja.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/aleksanderterech/Desktop/PythonProject12"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
-      <recent name="$PROJECT_DIR$/app/static" />
       <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/app/static" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/app" />

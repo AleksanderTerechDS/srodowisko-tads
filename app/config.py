@@ -1,3 +1,4 @@
-# config.py
 SCIEZKA_DANYCH = "dane"
 SECRET_KEY = "tajny-klucz-rozwojowy"
+WTF_I18N_ENABLED = False
+MAX_CONTENT_LENGTH = 1024 * 1024
